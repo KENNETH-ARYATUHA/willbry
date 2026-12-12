@@ -227,14 +227,21 @@ async fn main() {
         config: config.clone(),
     };
 
-    let cors = CorsLayer::new()
-    .allow_origin([
+    let mut origins: Vec<HeaderValue> = vec![
         "https://willbry.vercel.app".parse::<HeaderValue>().unwrap(),
         "http://localhost:5173".parse::<HeaderValue>().unwrap(),
         "http://localhost:5174".parse::<HeaderValue>().unwrap(),
         "http://127.0.0.1:5173".parse::<HeaderValue>().unwrap(),
         "http://127.0.0.1:5174".parse::<HeaderValue>().unwrap(),
-    ])
+    ];
+    if let Ok(extra) = config.frontend_url.trim_end_matches('/').parse::<HeaderValue>() {
+        if !origins.contains(&extra) {
+            origins.push(extra);
+        }
+    }
+
+    let cors = CorsLayer::new()
+        .allow_origin(origins)
         .allow_methods(Any)
         .allow_headers(Any);
 
