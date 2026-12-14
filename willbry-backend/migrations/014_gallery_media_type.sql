@@ -1,0 +1,1 @@
+ALTER TABLE gallery_images ADD COLUMN IF NOT EXISTS media_type VARCHAR(10) NOT NULL DEFAULT 'image';

@@ -18,6 +18,7 @@ pub struct GalleryImage {
     pub url: String,
     pub caption: Option<String>,
     pub category: String,
+    pub media_type: String,
     pub active: bool,
     pub created_at: DateTime<Utc>,
 }
@@ -27,6 +28,8 @@ pub struct CreateImageRequest {
     /// Public URL of the image (e.g. from R2/S3)
     pub url: String,
     pub caption: Option<String>,
+    /// "image" or "video" (defaults to image)
+    pub media_type: Option<String>,
     /// e.g. "farm", "products", "events"
     pub category: String,
 }
@@ -92,12 +95,13 @@ pub async fn upload_image(
     Json(body): Json<CreateImageRequest>,
 ) -> AppResult<Json<Value>> {
     let image = sqlx::query_as::<_, GalleryImage>(
-        "INSERT INTO gallery_images (id, url, caption, category) VALUES ($1, $2, $3, $4) RETURNING *"
+        "INSERT INTO gallery_images (id, url, caption, category, media_type) VALUES ($1, $2, $3, $4, $5) RETURNING *"
     )
     .bind(Uuid::new_v4())
     .bind(&body.url)
     .bind(&body.caption)
     .bind(&body.category)
+    .bind(match body.media_type.as_deref() { Some("video") => "video", _ => "image" })
     .fetch_one(&state.db)
     .await?;
 

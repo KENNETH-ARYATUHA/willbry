@@ -3,6 +3,7 @@ import { X, Image as ImageIcon } from 'lucide-react'
 import { Button } from '../ui/Button'
 
 export interface GalleryItem {
+  media_type?: string
   id: string
   url: string
   title?: string
@@ -51,11 +52,21 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
               onClick={() => setSelected(item)}
               className="group relative overflow-hidden rounded-3xl bg-willbry-green-50 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
             >
-              <img
-                src={item.url}
-                alt={item.title || item.caption || 'WillBry gallery image'}
-                className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {item.media_type === 'video' ? (
+                <video
+                  src={item.url}
+                  className="h-72 w-full object-cover"
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <img
+                  src={item.url}
+                  alt={item.title || item.caption || 'WillBry gallery image'}
+                  className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
 
               <div className="absolute inset-0 bg-gradient-to-t from-willbry-green-900/80 via-transparent to-transparent opacity-90" />
 
@@ -88,11 +99,21 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
           </button>
 
           <div className="max-h-[90vh] max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <img
-              src={selected.url}
-              alt={selected.title || selected.caption || 'Selected gallery image'}
-              className="max-h-[75vh] w-full object-contain bg-black"
-            />
+            {selected.media_type === 'video' ? (
+              <video
+                src={selected.url}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[75vh] w-full bg-black"
+              />
+            ) : (
+              <img
+                src={selected.url}
+                alt={selected.title || selected.caption || 'Selected gallery image'}
+                className="max-h-[75vh] w-full object-contain bg-black"
+              />
+            )}
 
             <div className="p-5">
               <p className="text-xs font-black uppercase tracking-[0.2em] text-willbry-teal">

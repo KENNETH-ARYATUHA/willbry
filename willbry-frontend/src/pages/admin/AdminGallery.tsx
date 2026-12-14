@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BarChart3,
@@ -21,6 +22,7 @@ import { Badge } from '../../components/ui/Badge'
 import { Input } from '../../components/ui/Input'
 import { adminListImages, uploadImage, deleteImage } from '../../services/admin.service'
 import type { CreateImageDto } from '../../services/admin.service'
+import { uploadToCloudinary, MAX_IMAGE_MB, MAX_VIDEO_MB } from '../../lib/cloudinary'
 
 const adminItems = [
   { label: 'Dashboard', href: '/admin', icon: BarChart3 },
@@ -38,17 +40,24 @@ interface GalleryImage {
   url: string
   caption?: string
   category: string
+  media_type?: string
   active: boolean
   created_at: string
 }
 
-const emptyForm: CreateImageDto = { url: '', caption: '', category: '' }
+type GalleryForm = CreateImageDto & { media_type: 'image' | 'video' }
+
+const emptyForm: GalleryForm = { url: '', caption: '', category: '', media_type: 'image' }
+
+const looksLikeVideo = (u: string) => /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(u)
 
 export default function AdminGallery() {
   const qc = useQueryClient()
+  const fileRef = useRef<HTMLInputElement>(null)
   const [showModal, setShowModal] = useState(false)
   const [editTarget, setEditTarget] = useState<GalleryImage | null>(null)
-  const [form, setForm] = useState<CreateImageDto>(emptyForm)
+  const [form, setForm] = useState<GalleryForm>(emptyForm)
+  const [uploading, setUploading] = useState(false)
 
   const { data: images = [], isLoading } = useQuery({
     queryKey: ['admin-gallery'],
@@ -58,36 +67,36 @@ export default function AdminGallery() {
   })
 
   const uploadMutation = useMutation({
-    mutationFn: (dto: CreateImageDto) => uploadImage(dto),
+    mutationFn: (dto: GalleryForm) => uploadImage(dto),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-gallery'] })
-      toast.success('Image added')
+      toast.success('Added to gallery')
       closeModal()
     },
-    onError: () => toast.error('Failed to add image'),
+    onError: () => toast.error('Failed to add to gallery'),
   })
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteImage(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-gallery'] })
-      toast.success('Image deleted')
+      toast.success('Deleted')
     },
-    onError: () => toast.error('Failed to delete image'),
+    onError: () => toast.error('Failed to delete'),
   })
 
-  // Backend has no PUT /admin/gallery/:id so we delete + re-upload to edit
+  // Backend has no PUT /admin/gallery/:id so we delete + re-add to edit
   const editMutation = useMutation({
-    mutationFn: async ({ id, dto }: { id: string; dto: CreateImageDto }) => {
+    mutationFn: async ({ id, dto }: { id: string; dto: GalleryForm }) => {
       await deleteImage(id)
       await uploadImage(dto)
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-gallery'] })
-      toast.success('Image updated')
+      toast.success('Updated')
       closeModal()
     },
-    onError: () => toast.error('Failed to update image'),
+    onError: () => toast.error('Failed to update'),
   })
 
   const openAdd = () => {
@@ -98,7 +107,12 @@ export default function AdminGallery() {
 
   const openEdit = (img: GalleryImage) => {
     setEditTarget(img)
-    setForm({ url: img.url, caption: img.caption ?? '', category: img.category })
+    setForm({
+      url: img.url,
+      caption: img.caption ?? '',
+      category: img.category,
+      media_type: img.media_type === 'video' ? 'video' : 'image',
+    })
     setShowModal(true)
   }
 
@@ -108,8 +122,25 @@ export default function AdminGallery() {
     setForm(emptyForm)
   }
 
+  const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploading(true)
+    try {
+      const { url, mediaType } = await uploadToCloudinary(file)
+      setForm((f) => ({ ...f, url, media_type: mediaType }))
+      toast.success('File uploaded')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Upload failed')
+    } finally {
+      setUploading(false)
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
   const handleSubmit = () => {
-    if (!form.url.trim()) return toast.error('Image URL is required')
+    if (uploading) return toast.error('Please wait for the upload to finish')
+    if (!form.url.trim()) return toast.error('Choose a file first (or paste a link)')
     if (!form.category.trim()) return toast.error('Category is required')
 
     if (editTarget) {
@@ -129,7 +160,6 @@ export default function AdminGallery() {
 
       <section className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-7xl">
-          {/* Header */}
           <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.25em] text-willbry-teal">
@@ -139,21 +169,20 @@ export default function AdminGallery() {
                 Manage visual stories
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600">
-                Upload and manage images from farms, products, events, trainings, and partnerships.
+                Upload and manage photos and videos from farms, products, events, trainings, and partnerships.
               </p>
             </div>
             <Button leftIcon={<ImagePlus size={16} />} onClick={openAdd}>
-              Upload Image
+              Upload Photo or Video
             </Button>
           </div>
 
-          {/* Grid */}
           {isLoading ? (
-            <p className="text-sm text-gray-500">Loading images…</p>
+            <p className="text-sm text-gray-500">Loading...</p>
           ) : images.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-willbry-green-200 bg-white p-12 text-center">
-              <p className="font-black text-willbry-green-900">No images yet.</p>
-              <p className="mt-2 text-sm text-gray-500">Click Upload Image to add your first one.</p>
+              <p className="font-black text-willbry-green-900">Nothing here yet.</p>
+              <p className="mt-2 text-sm text-gray-500">Click Upload Photo or Video to add your first one.</p>
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -162,15 +191,24 @@ export default function AdminGallery() {
                   key={image.id}
                   className="overflow-hidden rounded-[2rem] border border-willbry-green-100 bg-white shadow-card"
                 >
-                  <img
-                    src={image.url}
-                    alt={image.caption ?? image.category}
-                    className="h-64 w-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://placehold.co/900x400?text=Image+not+found'
-                    }}
-                  />
+                  {image.media_type === 'video' ? (
+                    <video
+                      src={image.url}
+                      className="h-64 w-full bg-black object-cover"
+                      controls
+                      preload="metadata"
+                    />
+                  ) : (
+                    <img
+                      src={image.url}
+                      alt={image.caption ?? image.category}
+                      className="h-64 w-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://placehold.co/900x400?text=Image+not+found'
+                      }}
+                    />
+                  )}
                   <div className="p-5">
                     <Badge variant="teal" size="sm">{image.category}</Badge>
                     <h3 className="mt-3 text-lg font-black text-willbry-green-900">
@@ -206,13 +244,12 @@ export default function AdminGallery() {
         </div>
       </section>
 
-      {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-[2rem] bg-white p-8 shadow-xl">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[2rem] bg-white p-8 shadow-xl">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-2xl font-black text-willbry-green-900">
-                {editTarget ? 'Edit image' : 'Upload image'}
+                {editTarget ? 'Edit item' : 'Upload photo or video'}
               </h2>
               <button onClick={closeModal} className="text-gray-400 hover:text-gray-600">
                 <X size={20} />
@@ -222,12 +259,45 @@ export default function AdminGallery() {
             <div className="grid gap-4">
               <div>
                 <label className="mb-1.5 block text-sm font-black text-willbry-green-900">
-                  Image URL *
+                  Photo or video *
+                </label>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*,video/*"
+                  onChange={handleFile}
+                  className="hidden"
+                />
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    leftIcon={<ImagePlus size={14} />}
+                    onClick={() => fileRef.current?.click()}
+                    disabled={uploading || busy}
+                  >
+                    {uploading ? 'Uploading...' : form.url ? 'Choose a different file' : 'Choose file'}
+                  </Button>
+                  <span className="text-xs text-gray-500">
+                    Photos up to {MAX_IMAGE_MB} MB, videos up to {MAX_VIDEO_MB} MB
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-black text-willbry-green-900">
+                  Or paste a link
                 </label>
                 <Input
                   placeholder="https://..."
                   value={form.url}
-                  onChange={(e) => setForm({ ...form, url: e.target.value })}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      url: e.target.value,
+                      media_type: looksLikeVideo(e.target.value) ? 'video' : 'image',
+                    })
+                  }
                 />
               </div>
 
@@ -253,21 +323,28 @@ export default function AdminGallery() {
                 />
               </div>
 
-              {form.url && (
-                <img
-                  src={form.url}
-                  alt="Preview"
-                  className="mt-2 h-48 w-full rounded-2xl object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = 'none'
-                  }}
-                />
-              )}
+              {form.url &&
+                (form.media_type === 'video' ? (
+                  <video
+                    src={form.url}
+                    controls
+                    className="mt-2 h-48 w-full rounded-2xl bg-black object-contain"
+                  />
+                ) : (
+                  <img
+                    src={form.url}
+                    alt="Preview"
+                    className="mt-2 h-48 w-full rounded-2xl object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none'
+                    }}
+                  />
+                ))}
             </div>
 
             <div className="mt-6 flex gap-3">
-              <Button onClick={handleSubmit} disabled={busy}>
-                {busy ? 'Saving…' : editTarget ? 'Save changes' : 'Upload'}
+              <Button onClick={handleSubmit} disabled={busy || uploading}>
+                {busy ? 'Saving...' : editTarget ? 'Save changes' : 'Add to gallery'}
               </Button>
               <Button variant="secondary" onClick={closeModal} disabled={busy}>
                 Cancel
