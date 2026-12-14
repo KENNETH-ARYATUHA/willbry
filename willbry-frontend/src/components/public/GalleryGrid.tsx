@@ -68,13 +68,13 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
                 />
               )}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-willbry-green-900/80 via-transparent to-transparent opacity-90" />
+              <div className="absolute inset-0 bg-gradient-to-t from-willbry-green-900/80 via-transparent to-transparent opacity-90 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100" />
 
-              <div className="absolute bottom-0 left-0 right-0 p-5 text-left text-white">
+              <div className="absolute bottom-0 left-0 right-0 p-5 text-left text-white transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100">
                 <p className="text-xs font-black uppercase tracking-[0.2em] text-willbry-teal">
                   {item.category}
                 </p>
-                <h3 className="mt-1 text-lg font-black">
+                <h3 className="mt-1 line-clamp-3 text-lg font-black">
                   {item.title || item.caption || 'WillBry Field Activity'}
                 </h3>
               </div>

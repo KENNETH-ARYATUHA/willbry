@@ -185,57 +185,71 @@ export default function AdminGallery() {
               <p className="mt-2 text-sm text-gray-500">Click Upload Photo or Video to add your first one.</p>
             </div>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {images.map((image) => (
                 <article
                   key={image.id}
-                  className="overflow-hidden rounded-[2rem] border border-willbry-green-100 bg-white shadow-card"
+                  tabIndex={0}
+                  title={image.caption ?? image.category}
+                  className="group overflow-hidden rounded-2xl border border-willbry-green-100 bg-white shadow-card"
                 >
-                  {image.media_type === 'video' ? (
-                    <video
-                      src={image.url}
-                      className="h-64 w-full bg-black object-cover"
-                      controls
-                      preload="metadata"
-                    />
-                  ) : (
-                    <img
-                      src={image.url}
-                      alt={image.caption ?? image.category}
-                      className="h-64 w-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://placehold.co/900x400?text=Image+not+found'
-                      }}
-                    />
-                  )}
-                  <div className="p-5">
-                    <Badge variant="teal" size="sm">{image.category}</Badge>
-                    <h3 className="mt-3 text-lg font-black text-willbry-green-900">
-                      {image.caption ?? image.category}
-                    </h3>
-                    {!image.active && (
-                      <p className="mt-1 text-xs text-gray-400">Hidden from public</p>
+                  <div className="relative">
+                    {image.media_type === 'video' ? (
+                      <video
+                        src={image.url}
+                        className="h-44 w-full bg-black object-cover"
+                        controls
+                        preload="metadata"
+                      />
+                    ) : (
+                      <img
+                        src={image.url}
+                        alt={image.caption ?? image.category}
+                        className="h-44 w-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src =
+                            'https://placehold.co/600x300?text=Image+not+found'
+                        }}
+                      />
                     )}
-                    <div className="mt-5 flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        leftIcon={<Pencil size={14} />}
-                        onClick={() => openEdit(image)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        leftIcon={<Trash2 size={14} />}
-                        onClick={() => deleteMutation.mutate(image.id)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        Delete
-                      </Button>
+                    <div className="pointer-events-none absolute left-2 top-2 flex gap-1">
+                      <Badge variant="teal" size="sm">{image.category}</Badge>
+                      {!image.active && (
+                        <span className="rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">
+                          Hidden
+                        </span>
+                      )}
                     </div>
+                    {image.caption && (
+                      <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-black/85 via-black/30 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+                        <p className="line-clamp-6 text-xs font-semibold leading-5 text-white">
+                          {image.caption}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex gap-2 p-3">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      leftIcon={<Pencil size={14} />}
+                      onClick={() => openEdit(image)}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      leftIcon={<Trash2 size={14} />}
+                      onClick={() => {
+                        if (window.confirm('Delete this item permanently?')) {
+                          deleteMutation.mutate(image.id)
+                        }
+                      }}
+                      disabled={deleteMutation.isPending}
+                    >
+                      Delete
+                    </Button>
                   </div>
                 </article>
               ))}

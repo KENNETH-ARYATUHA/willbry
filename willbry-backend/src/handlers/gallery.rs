@@ -127,7 +127,7 @@ pub async fn delete_image(
     _admin: AdminUser,
     Path(id): Path<Uuid>,
 ) -> AppResult<Json<Value>> {
-    sqlx::query("UPDATE gallery_images SET active = false WHERE id = $1")
+    sqlx::query("DELETE FROM gallery_images WHERE id = $1")
         .bind(id)
         .execute(&state.db)
         .await?;
