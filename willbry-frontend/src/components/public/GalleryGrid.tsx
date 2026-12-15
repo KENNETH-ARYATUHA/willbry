@@ -17,6 +17,10 @@ interface GalleryGridProps {
   categories?: string[]
 }
 
+const isVideoItem = (item: GalleryItem) =>
+  item.media_type === 'video' ||
+  item.url.includes('/video/upload/') ||
+  /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(item.url)
 export default function GalleryGrid({ items, categories }: GalleryGridProps) {
   const [activeCategory, setActiveCategory] = useState('All')
   const [selected, setSelected] = useState<GalleryItem | null>(null)
@@ -53,9 +57,8 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
               onClick={() => setSelected(item)}
               className="group relative overflow-hidden rounded-3xl bg-willbry-green-50 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
             >
-              {item.media_type === 'video' ? (
-                <video
-                  src={item.url}
+              {isVideoItem(item) ? (
+                <video src={item.url + '#t=0.1'}
                   className="h-72 w-full object-cover"
                   muted
                   playsInline
@@ -111,7 +114,7 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
           </button>
 
           <div className="max-h-[90vh] max-w-5xl overflow-y-auto rounded-3xl bg-white shadow-2xl">
-            {selected.media_type === 'video' ? (
+            {isVideoItem(selected) ? (
               <video
                 src={selected.url}
                 controls
