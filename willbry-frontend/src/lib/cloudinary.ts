@@ -33,3 +33,14 @@ export async function uploadToCloudinary(
     mediaType: data.resource_type === 'video' ? 'video' : 'image',
   }
 }
+export function downloadUrl(url: string, name?: string): string {
+  const marker = '/upload/'
+  if (!url.includes('res.cloudinary.com') || !url.includes(marker)) return url
+  const safe = (name ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+  const flag = safe ? 'fl_attachment:' + safe : 'fl_attachment'
+  return url.replace(marker, marker + flag + '/')
+}

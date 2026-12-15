@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { X, Image as ImageIcon } from 'lucide-react'
+import { X, Download, Image as ImageIcon } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { downloadUrl } from '../../lib/cloudinary'
 
 export interface GalleryItem {
   media_type?: string
@@ -125,6 +126,16 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
               {selected.caption && (
                 <p className="mt-2 text-sm leading-6 text-gray-600">{selected.caption}</p>
               )}
+              <a
+                href={downloadUrl(selected.url, selected.title || selected.caption || selected.category)}
+                download
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-willbry-green-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-willbry-green-900"
+              >
+                <Download size={16} />
+                {selected.media_type === 'video' ? 'Download video' : 'Download photo'}
+              </a>
             </div>
           </div>
         </div>
