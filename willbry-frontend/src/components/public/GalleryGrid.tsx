@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { X, Download, Image as ImageIcon } from 'lucide-react'
+import { X, Download, Film, Image as ImageIcon } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { downloadUrl } from '../../lib/cloudinary'
 
 export interface GalleryItem {
-  media_type?: string
   id: string
   url: string
+  media_type?: string
   title?: string
   caption?: string
   category: string
@@ -17,25 +17,92 @@ interface GalleryGridProps {
   categories?: string[]
 }
 
+type MediaFilter = 'all' | 'photos' | 'videos'
+
 const isVideoItem = (item: GalleryItem) =>
   item.media_type === 'video' ||
   item.url.includes('/video/upload/') ||
   /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(item.url)
+
+const initialType = (): MediaFilter => {
+  if (typeof window === 'undefined') return 'all'
+  const v = new URLSearchParams(window.location.search).get('type')
+  return v === 'videos' || v === 'photos' ? v : 'all'
+}
+
 export default function GalleryGrid({ items, categories }: GalleryGridProps) {
+  const [mediaFilter, setMediaFilter] = useState<MediaFilter>(initialType)
   const [activeCategory, setActiveCategory] = useState('All')
   const [selected, setSelected] = useState<GalleryItem | null>(null)
 
+  const videoCount = useMemo(() => items.filter(isVideoItem).length, [items])
+  const photoCount = items.length - videoCount
+
+  const typedItems = useMemo(() => {
+    if (mediaFilter === 'videos') return items.filter(isVideoItem)
+    if (mediaFilter === 'photos') return items.filter((item) => !isVideoItem(item))
+    return items
+  }, [items, mediaFilter])
+
   const allCategories = useMemo(() => {
     if (categories?.length) return ['All', ...categories]
-    return ['All', ...Array.from(new Set(items.map((item) => item.category)))]
-  }, [categories, items])
+    return ['All', ...Array.from(new Set(typedItems.map((item) => item.category)))]
+  }, [categories, typedItems])
 
-  const filtered = activeCategory === 'All'
-    ? items
-    : items.filter((item) => item.category === activeCategory)
+  const filtered =
+    activeCategory === 'All'
+      ? typedItems
+      : typedItems.filter((item) => item.category === activeCategory)
+
+  const changeType = (next: MediaFilter) => {
+    setMediaFilter(next)
+    setActiveCategory('All')
+    if (typeof window !== 'undefined' && window.location.pathname.startsWith('/gallery')) {
+      const url = new URL(window.location.href)
+      if (next === 'all') url.searchParams.delete('type')
+      else url.searchParams.set('type', next)
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
+  }
+
+  const showTypeTabs = videoCount > 0 || mediaFilter !== 'all'
+
+  const tabs: { key: MediaFilter; label: string; count: number; Icon: typeof Film | null }[] = [
+    { key: 'all', label: 'All', count: items.length, Icon: null },
+    { key: 'photos', label: 'Photos', count: photoCount, Icon: ImageIcon },
+    { key: 'videos', label: 'Videos', count: videoCount, Icon: Film },
+  ]
+
+  const emptyText =
+    mediaFilter === 'videos'
+      ? 'No videos found.'
+      : mediaFilter === 'photos'
+        ? 'No photos found.'
+        : 'No gallery items found.'
 
   return (
     <div>
+      {showTypeTabs && (
+        <div className="mb-6 inline-flex rounded-full border border-willbry-green-200 bg-white p-1">
+          {tabs.map(({ key, label, count, Icon }) => (
+            <button
+              key={key}
+              onClick={() => changeType(key)}
+              className={
+                'inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition-colors ' +
+                (mediaFilter === key
+                  ? 'bg-willbry-green-500 text-white'
+                  : 'text-willbry-green-900 hover:bg-willbry-green-50')
+              }
+            >
+              {Icon && <Icon size={15} />}
+              {label}
+              <span className="text-xs opacity-70">{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="mb-8 flex flex-wrap gap-3">
         {allCategories.map((category) => (
           <Button
@@ -58,7 +125,8 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
               className="group relative overflow-hidden rounded-3xl bg-willbry-green-50 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
             >
               {isVideoItem(item) ? (
-                <video src={item.url + '#t=0.1'}
+                <video
+                  src={item.url + '#t=0.1'}
                   className="h-72 w-full object-cover"
                   muted
                   playsInline
@@ -70,6 +138,12 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
                   alt={item.title || item.caption || 'WillBry gallery image'}
                   className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
+              )}
+
+              {isVideoItem(item) && (
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white">
+                  <Film size={12} /> Video
+                </span>
               )}
 
               <div className="absolute inset-0 bg-gradient-to-t from-willbry-green-900/80 via-transparent to-transparent opacity-90 transition-opacity duration-300 md:opacity-0 md:group-hover:opacity-100" />
@@ -88,7 +162,7 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
       ) : (
         <div className="rounded-3xl border border-dashed border-willbry-green-200 bg-white p-12 text-center">
           <ImageIcon className="mx-auto h-10 w-10 text-willbry-green-300" />
-          <p className="mt-3 text-sm font-semibold text-gray-600">No gallery images found.</p>
+          <p className="mt-3 text-sm font-semibold text-gray-600">{emptyText}</p>
         </div>
       )}
 
@@ -108,7 +182,7 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
           <button
             onClick={() => setSelected(null)}
             className="absolute right-5 top-5 rounded-full bg-white/10 p-3 text-white transition-all hover:bg-white/20"
-            aria-label="Close image preview"
+            aria-label="Close preview"
           >
             <X size={22} />
           </button>
