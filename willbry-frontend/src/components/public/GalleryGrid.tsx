@@ -91,6 +91,17 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
 
       {selected && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-willbry-green-900/80 p-4 backdrop-blur-sm">
+          <a
+            href={downloadUrl(selected.url, selected.title || selected.caption || selected.category)}
+            download
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute right-20 top-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-3 text-sm font-bold text-white transition-all hover:bg-white/20"
+            aria-label="Download file"
+          >
+            <Download size={18} />
+            <span className="hidden sm:inline">Download</span>
+          </a>
           <button
             onClick={() => setSelected(null)}
             className="absolute right-5 top-5 rounded-full bg-white/10 p-3 text-white transition-all hover:bg-white/20"
@@ -99,20 +110,20 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
             <X size={22} />
           </button>
 
-          <div className="max-h-[90vh] max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+          <div className="max-h-[90vh] max-w-5xl overflow-y-auto rounded-3xl bg-white shadow-2xl">
             {selected.media_type === 'video' ? (
               <video
                 src={selected.url}
                 controls
                 autoPlay
                 playsInline
-                className="max-h-[75vh] w-full bg-black"
+                className="max-h-[60vh] w-full bg-black"
               />
             ) : (
               <img
                 src={selected.url}
                 alt={selected.title || selected.caption || 'Selected gallery image'}
-                className="max-h-[75vh] w-full object-contain bg-black"
+                className="max-h-[60vh] w-full object-contain bg-black"
               />
             )}
 
@@ -123,19 +134,9 @@ export default function GalleryGrid({ items, categories }: GalleryGridProps) {
               <h3 className="mt-1 text-xl font-black text-willbry-green-900">
                 {selected.title || selected.caption || 'WillBry Gallery'}
               </h3>
-              {selected.caption && (
+              {selected.caption && selected.title && selected.caption !== selected.title && (
                 <p className="mt-2 text-sm leading-6 text-gray-600">{selected.caption}</p>
               )}
-              <a
-                href={downloadUrl(selected.url, selected.title || selected.caption || selected.category)}
-                download
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-willbry-green-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-willbry-green-900"
-              >
-                <Download size={16} />
-                {selected.media_type === 'video' ? 'Download video' : 'Download photo'}
-              </a>
             </div>
           </div>
         </div>
