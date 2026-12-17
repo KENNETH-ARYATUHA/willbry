@@ -7,7 +7,7 @@ use crate::{
     errors::{AppError, AppResult},
     middleware::admin::AdminUser,
     models::inquiry::{Inquiry, CreateInquiryRequest, UpdateInquiryRequest},
-    services::email::{send_email, inquiry_notification_html},
+    services::email::{send_email_with_reply_to, inquiry_notification_html},
 };
 
 /// Submit a contact / inquiry form
@@ -41,12 +41,13 @@ pub async fn submit_inquiry(
     .await?;
 
     let html = inquiry_notification_html(&body.name, &body.email, &body.subject, &body.message);
-    let _ = send_email(
+    let _ = send_email_with_reply_to(
         &state.config.resend_api_key,
         &state.config.from_email,
         &state.config.notify_email,
         &format!("New Inquiry: {}", body.subject),
         &html,
+        Some(body.email.as_str()),
     ).await;
 
     Ok(Json(json!({
