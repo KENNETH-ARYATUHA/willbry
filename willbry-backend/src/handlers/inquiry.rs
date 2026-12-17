@@ -44,7 +44,7 @@ pub async fn submit_inquiry(
     let _ = send_email(
         &state.config.resend_api_key,
         &state.config.from_email,
-        "willbroad2016@gmail.com",
+        &state.config.notify_email,
         &format!("New Inquiry: {}", body.subject),
         &html,
     ).await;
