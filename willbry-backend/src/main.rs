@@ -301,7 +301,7 @@ async fn main() {
         .route("/api/admin/orders", get(handlers::orders::admin_list_orders))
         .route("/api/admin/orders/:id", patch(handlers::orders::admin_update_order))
         .route("/api/admin/inquiries", get(handlers::inquiry::list_inquiries))
-        .route("/api/admin/inquiries/:id", patch(handlers::inquiry::mark_read))
+        .route("/api/admin/inquiries/:id", patch(handlers::inquiry::mark_read).delete(handlers::inquiry::delete_inquiry))
         .route("/api/admin/blog", get(handlers::blog::admin_list_posts).post(handlers::blog::create_post))
         .route("/api/admin/blog/:id", put(handlers::blog::update_post).delete(handlers::blog::delete_post))
         .route("/api/admin/products", get(handlers::products::admin_list_products).post(handlers::products::create_product))

@@ -117,3 +117,21 @@ pub async fn mark_read(
 
     Ok(Json(json!({ "success": true, "data": inquiry })))
 }
+
+/// [Admin] Permanently delete an inquiry
+pub async fn delete_inquiry(
+    State(state): State<AppState>,
+    _admin: AdminUser,
+    Path(id): Path<Uuid>,
+) -> AppResult<Json<Value>> {
+    let result = sqlx::query("DELETE FROM inquiries WHERE id = $1")
+        .bind(id)
+        .execute(&state.db)
+        .await?;
+
+    if result.rows_affected() == 0 {
+        return Err(AppError::NotFound("Inquiry not found".to_string()));
+    }
+
+    Ok(Json(json!({ "success": true, "message": "Inquiry deleted" })))
+}

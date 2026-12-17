@@ -269,3 +269,8 @@ export const getAdminChatLogs = async () => {
   const res = await api.get('/admin/chat-logs')
   return res.data?.data ?? res.data
 }
+
+export const deleteInquiry = async (id: string) => {
+  const res = await api.delete(`/admin/inquiries/${id}`)
+  return res.data
+}
