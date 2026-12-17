@@ -11,4 +11,4 @@ Disallow: /register
 Disallow: /forgot-password
 
 # Sitemap location
-Sitemap: https://willbry.com/sitemap.xml
+Sitemap: https://willbry-agro-innovations.vercel.app/sitemap.xml

@@ -6,7 +6,7 @@
 
   <!-- Home -->
   <url>
-    <loc>https://willbry.com/</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -14,7 +14,7 @@
 
   <!-- About -->
   <url>
-    <loc>https://willbry.com/about</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/about</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -22,7 +22,7 @@
 
   <!-- Services -->
   <url>
-    <loc>https://willbry.com/services</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/services</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -30,7 +30,7 @@
 
   <!-- Innovation -->
   <url>
-    <loc>https://willbry.com/innovation</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/innovation</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -38,7 +38,7 @@
 
   <!-- Consultancy -->
   <url>
-    <loc>https://willbry.com/consultancy</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/consultancy</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -46,7 +46,7 @@
 
   <!-- Products / Marketplace -->
   <url>
-    <loc>https://willbry.com/products</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/products</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -54,7 +54,7 @@
 
   <!-- Blog -->
   <url>
-    <loc>https://willbry.com/blog</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/blog</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
@@ -62,7 +62,7 @@
 
   <!-- Gallery -->
   <url>
-    <loc>https://willbry.com/gallery</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/gallery</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -70,7 +70,7 @@
 
   <!-- Farmer Directory -->
   <url>
-    <loc>https://willbry.com/farmers</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/farmers</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -78,7 +78,7 @@
 
   <!-- Contact -->
   <url>
-    <loc>https://willbry.com/contact</loc>
+    <loc>https://willbry-agro-innovations.vercel.app/contact</loc>
     <lastmod>2026-05-06</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
