@@ -13,6 +13,7 @@ use utoipa_swagger_ui::SwaggerUi;
 mod config;
 mod db;
 mod errors;
+mod rate_limit;
 mod handlers;
 mod middleware;
 mod models;
@@ -318,6 +319,7 @@ async fn main() {
         .route("/api/admin/ai-config", get(handlers::ai_config::get_config).put(handlers::ai_config::update_config))
         .route("/api/admin/chat-logs", get(handlers::chat::admin_chat_logs))
         .with_state(state)
+        .layer(axum::middleware::from_fn(rate_limit::limit))
         .layer(cors)
         .layer(TraceLayer::new_for_http());
 

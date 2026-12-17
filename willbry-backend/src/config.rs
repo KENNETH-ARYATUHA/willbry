@@ -25,7 +25,7 @@ impl Config {
         dotenv().ok();
         Self {
             database_url: env::var("DATABASE_URL").expect("DATABASE_URL must be set"),
-            jwt_secret: env::var("JWT_SECRET").unwrap_or_else(|_| "changeme_secret_32_chars_minimum!!".to_string()),
+            jwt_secret: env::var("JWT_SECRET").expect("JWT_SECRET must be set"),
             jwt_access_expiry: env::var("JWT_ACCESS_EXPIRY").unwrap_or_else(|_| "900".to_string()).parse().unwrap_or(900),
             jwt_refresh_expiry: env::var("JWT_REFRESH_EXPIRY").unwrap_or_else(|_| "604800".to_string()).parse().unwrap_or(604800),
             groq_api_key: env::var("GROQ_API_KEY").unwrap_or_default(),
