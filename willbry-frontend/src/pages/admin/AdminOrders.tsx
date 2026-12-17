@@ -5,21 +5,13 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Sidebar from '../../components/layout/Sidebar'
+import { adminNavItems } from '../../components/layout/adminNav'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { formatCurrency, formatDate } from '../../lib/utils'
 import { adminListOrders, adminUpdateOrder } from '../../services/admin.service'
 
-const adminItems = [
-  { label: 'Dashboard', href: '/admin', icon: BarChart3 },
-  { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-  { label: 'Blog', href: '/admin/blog', icon: FileText },
-  { label: 'Products', href: '/admin/products', icon: Package },
-  { label: 'Gallery', href: '/admin/gallery', icon: Image },
-  { label: 'AI Config', href: '/admin/ai-config', icon: Bot },
-  { label: 'Analytics', href: '/admin/analytics', icon: Settings },
-]
+const adminItems = adminNavItems
 
 const statusVariant: Record<string, any> = {
   pending: 'yellow',

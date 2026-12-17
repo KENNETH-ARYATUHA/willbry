@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { BarChart3, Bot, FileText, Image, Package, Pencil, Plus, Search, Settings, ShoppingBag, Trash2, Users, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Sidebar from '../../components/layout/Sidebar'
+import { adminNavItems } from '../../components/layout/adminNav'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
 import {
@@ -12,16 +13,7 @@ import {
   type CreateProductDto,
 } from '../../services/admin.service'
 
-const adminItems = [
-  { label: 'Dashboard', href: '/admin', icon: BarChart3 },
-  { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-  { label: 'Blog', href: '/admin/blog', icon: FileText },
-  { label: 'Products', href: '/admin/products', icon: Package },
-  { label: 'Gallery', href: '/admin/gallery', icon: Image },
-  { label: 'AI Config', href: '/admin/ai-config', icon: Bot },
-  { label: 'Analytics', href: '/admin/analytics', icon: Settings },
-]
+const adminItems = adminNavItems
 
 const CATEGORIES = ['food', 'seeds', 'digital', 'training', 'consultancy']
 

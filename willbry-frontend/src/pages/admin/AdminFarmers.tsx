@@ -12,20 +12,12 @@ import {
   Users,
 } from 'lucide-react'
 import Sidebar from '../../components/layout/Sidebar'
+import { adminNavItems } from '../../components/layout/adminNav'
 import ResourceCard from '../../components/portal/ResourceCard'
 import type { ResourceItem } from '../../components/portal/ResourceCard'
 import { Button } from '../../components/ui/Button'
 
-const adminItems = [
-  { label: 'Dashboard', href: '/admin', icon: BarChart3 },
-  { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-  { label: 'Blog', href: '/admin/blog', icon: FileText },
-  { label: 'Products', href: '/admin/products', icon: Package },
-  { label: 'Gallery', href: '/admin/gallery', icon: Image },
-  { label: 'AI Config', href: '/admin/ai-config', icon: Bot },
-  { label: 'Analytics', href: '/admin/analytics', icon: Settings },
-]
+const adminItems = adminNavItems
 
 const resources: ResourceItem[] = [
   {

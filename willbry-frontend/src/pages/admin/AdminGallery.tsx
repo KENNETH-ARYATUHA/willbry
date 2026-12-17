@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Sidebar from '../../components/layout/Sidebar'
+import { adminNavItems } from '../../components/layout/adminNav'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
 import { Input } from '../../components/ui/Input'
@@ -24,16 +25,7 @@ import { adminListImages, uploadImage, deleteImage } from '../../services/admin.
 import type { CreateImageDto } from '../../services/admin.service'
 import { uploadToCloudinary, MAX_IMAGE_MB, MAX_VIDEO_MB } from '../../lib/cloudinary'
 
-const adminItems = [
-  { label: 'Dashboard', href: '/admin', icon: BarChart3 },
-  { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-  { label: 'Blog', href: '/admin/blog', icon: FileText },
-  { label: 'Products', href: '/admin/products', icon: Package },
-  { label: 'Gallery', href: '/admin/gallery', icon: Image },
-  { label: 'AI Config', href: '/admin/ai-config', icon: Bot },
-  { label: 'Analytics', href: '/admin/analytics', icon: Settings },
-]
+const adminItems = adminNavItems
 
 interface GalleryImage {
   id: string

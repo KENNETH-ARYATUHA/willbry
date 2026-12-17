@@ -3,22 +3,14 @@ import { Link } from 'react-router-dom'
 import { BarChart3, Bot, Edit3, FileText, Image, Package, Plus, Settings, ShoppingBag, Trash2, Users } from 'lucide-react'
 import toast from 'react-hot-toast'
 import Sidebar from '../../components/layout/Sidebar'
+import { adminNavItems } from '../../components/layout/adminNav'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { formatDate } from '../../lib/utils'
 import { adminListPosts, deletePost } from '../../services/admin.service'
 import type { BlogPost } from '../../types'
 
-const adminItems = [
-  { label: 'Dashboard', href: '/admin', icon: BarChart3 },
-  { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
-  { label: 'Blog', href: '/admin/blog', icon: FileText },
-  { label: 'Products', href: '/admin/products', icon: Package },
-  { label: 'Gallery', href: '/admin/gallery', icon: Image },
-  { label: 'AI Config', href: '/admin/ai-config', icon: Bot },
-  { label: 'Analytics', href: '/admin/analytics', icon: Settings },
-]
+const adminItems = adminNavItems
 
 export default function AdminBlog() {
   const [posts, setPosts] = useState<BlogPost[]>([])
